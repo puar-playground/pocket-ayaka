@@ -8,11 +8,6 @@ __pycache__/
 runs/
 smoke_test/
 
-# drafts and tools from making the cartoon diagrams (the final ones are docs/cartoon/*.jpg)
-docs/cartoon/round*/
-docs/cartoon/_work/
-docs/cartoon/*.png
-
 # model weights are not in the repository for now
 checkpoints/*.safetensors
 

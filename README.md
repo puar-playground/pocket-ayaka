@@ -14,7 +14,7 @@ architecture, layers and Mimi codec, and starts from the weights of the small En
 * long texts cut into pieces of about 10 s (`text/chunks.py`);
 * a small standalone training code base (`train.py`) for the AR transformer and its drift head.
 
-![overview](docs/cartoon/overview.jpg)
+![overview](docs/overview.jpg)
 
 The model structure (codec, text input, AR transformer, drift head, training) is described in [docs/](docs/README.md).
 
