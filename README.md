@@ -21,7 +21,6 @@ The model structure (codec, text input, AR transformer, drift head, training) is
 ## 1. Installation
 With [uv](https://docs.astral.sh/uv/) (tested with Python 3.10, torch 2.11):
 ```
-curl -LsSf https://astral.sh/uv/install.sh | sh     # install uv, once
 cd pocket-ayaka
 uv venv --python 3.10
 source .venv/bin/activate
