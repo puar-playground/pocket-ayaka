@@ -15,7 +15,7 @@ import torch
 from safetensors.torch import save_file
 
 from dataset.audio import FRAME_SIZE, load_audio
-from model import PocketAyaka
+from model import HF_REPO, PocketAyaka
 from text import NUM_ENGLISH_TOKENS, encode, normalize
 
 
@@ -72,7 +72,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Prepare training data: tokens and Mimi latents.")
     parser.add_argument("--manifest", type=str, required=True)
     parser.add_argument("--out", type=str, required=True, help="data directory")
-    parser.add_argument("--checkpoint", type=str, default="checkpoints/pocket-ayaka.safetensors", help="has the Mimi encoder")
+    parser.add_argument("--checkpoint", type=str, default=HF_REPO, help="a .safetensors file or a Hugging Face repo id; has the Mimi encoder")
     parser.add_argument("--rank", type=int, default=0)
     parser.add_argument("--world_size", type=int, default=1)
     parser.add_argument("--device", type=str, default="cuda")

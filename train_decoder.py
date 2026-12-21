@@ -20,7 +20,7 @@ from dataset.audio import FRAME_SIZE, load_audio
 from dataset.decoder_dataset import DecoderCrops, prefetch
 from dataset.latent_dataset import LatentDataset
 from losses.audio import MelLoss, discriminator_loss, feature_matching_loss, generator_loss
-from model import PocketAyaka, decode_batch
+from model import HF_REPO, PocketAyaka, checkpoint_file, decode_batch
 from model.discriminator import Discriminator
 
 SKIP_FRAMES = 8  # the first frames of a crop get no loss: the decoder starts there without its past
@@ -30,14 +30,16 @@ def get_args():
     parser = argparse.ArgumentParser(description="Fine-tune the Mimi decoder on the target voice.")
     parser.add_argument("--data", type=str, required=True, help="data directory from prepare_data.py")
     parser.add_argument("--run_dir", type=str, required=True)
-    parser.add_argument("--init", type=str, default="checkpoints/pocket-ayaka.safetensors")
+    parser.add_argument("--init", type=str, default=HF_REPO)
     parser.add_argument("--steps", type=int, default=30000)
     parser.add_argument("--batch_size", type=int, default=16)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--warmup_steps", type=int, default=2000, help="steps in which only the discriminators learn")
     parser.add_argument("--noise", type=float, default=0.1, help="latent noise, in units of the latent std")
     parser.add_argument("--save_freq", type=int, default=5000)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.init = checkpoint_file(args.init)  # a repo id -> the downloaded file
+    return args
 
 
 def decoder_parameters(mimi):

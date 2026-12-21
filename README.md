@@ -37,11 +37,16 @@ python synthesize.py --text_file article.txt --output article.wav --threads 8
 In Python:
 ```
 from model import PocketAyaka
-tts = PocketAyaka.from_checkpoint("checkpoints/pocket-ayaka.safetensors", device="cpu")
+tts = PocketAyaka.from_checkpoint("puar-playground/pocket-ayaka", device="cpu")   # or a local .safetensors file
 audio = tts.synthesize(text)          # float32 numpy array, 24 kHz
 for piece in tts.stream(text):        # piece by piece, for playback while generating
     ...
 ```
+* The weights are downloaded once from
+  [huggingface.co/puar-playground/pocket-ayaka](https://huggingface.co/puar-playground/pocket-ayaka) and cached;
+  `--checkpoint` (and `--init` of the training scripts) also takes a local `.safetensors` file. That repo also runs
+  without this code base, with `AutoModel.from_pretrained(..., trust_remote_code=True)`; `python export_hf.py --out
+  <folder>` writes its files.
 * Long texts are cut into pieces of about 10 s (`text/chunks.py`), generated one by one and joined with pauses that
   follow the punctuation.
 * `--temperature` (default 0.3) is the variance of the drift head noise; lower is steadier.
@@ -81,7 +86,8 @@ dataset/             audio loading, latent dataset with length-bucketed batches,
 losses/              drifting loss, end-of-speech loss, mel / GAN losses
 utils/               Muon optimizer, EMA, learning rate schedule
 docs/                model details and diagrams
-checkpoints/         pocket-ayaka.safetensors (fp32, includes the Mimi encoder used by prepare_data.py)
+hf/, export_hf.py   the Hugging Face model repo (weights on huggingface.co/puar-playground/pocket-ayaka, fp32,
+                     including the Mimi encoder used by prepare_data.py)
 ```
 
 ## 5. Credits and references

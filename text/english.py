@@ -1,8 +1,9 @@
 """English helpers: abbreviations spelled as letters, and numbers read as English words."""
-import os
+import functools
 import re
 
-ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+from .resources import asset_path
+
 ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
         "seventeen eighteen nineteen").split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -11,9 +12,16 @@ TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 LEXICON = {"CI/CD": "CI CD", "Next.js": "Next J S", "Node.js": "Node J S", "Vue.js": "Vue J S", "R&B": "R and B",
            "C++": "C plus plus", "C#": "C sharp", "Wi-Fi": "WiFi", "VO2": "V O two", "H2O": "H two O",
            "CO2": "C O two", "PhD": "P H D", "DRAM": "D RAM", "SRAM": "S RAM", "UART": "U ART"}
-READ_AS_LETTERS = set(open(os.path.join(ASSETS, "acronyms_letters.txt")).read().split())  # GPU -> G P U
-READ_AS_WORD = set(open(os.path.join(ASSETS, "acronyms_words.txt")).read().split())  # CUDA
 LOWER_CASE_IS_WORD = {"LED", "ESP", "DAC", "VAR", "MED", "VIP"}  # in lower case an ordinary word or name
+
+
+@functools.lru_cache(None)
+def acronyms():
+    """(read as letters: GPU -> G P U, read as a word: CUDA), from text/assets."""
+    def read(name):
+        return set(open(asset_path(name)).read().split())
+
+    return read("acronyms_letters.txt"), read("acronyms_words.txt")
 
 
 def apply_lexicon(text):
@@ -28,6 +36,7 @@ def spell_abbreviations(text):
     Listed ones in capitals, or in lower case from three letters on; unlisted ones only in capitals and without a vowel
     (QPS). A text written wholly in capitals is left alone. Applying it twice changes nothing.
     """
+    READ_AS_LETTERS, READ_AS_WORD = acronyms()
     shouting = not re.search(r"[a-z\u4e00-\u9fff]", text) and len(re.findall(r"[A-Z]{2,}", text)) > 2
 
     def spell(match):

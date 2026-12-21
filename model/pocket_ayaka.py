@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import torch
 from safetensors.torch import load_file
@@ -6,6 +8,17 @@ from torch import nn
 from model.flow_lm import FlowLM
 from model.mimi import build_mimi, decode_latents
 from text import chunk, encode
+
+HF_REPO = "puar-playground/pocket-ayaka"  # the released weights, as model.safetensors
+
+
+def checkpoint_file(path=HF_REPO, revision=None):
+    """A local .safetensors file as it is, or a Hugging Face repo id -> its model.safetensors (downloaded once, cached)."""
+    if os.path.isfile(path):
+        return path
+    from huggingface_hub import hf_hub_download
+
+    return hf_hub_download(path, "model.safetensors", revision=revision)
 
 # seconds of silence after a piece of text, by the mark it ends with
 PAUSE = {",": 0.15, ".": 0.4, "?": 0.45, "!": 0.45, "": 0.0}
@@ -35,9 +48,10 @@ class PocketAyaka(nn.Module):
         self.sample_rate = 24000
 
     @classmethod
-    def from_checkpoint(cls, path, device="cpu"):
+    def from_checkpoint(cls, path=HF_REPO, device="cpu", revision=None):
+        """path: a local .safetensors file or a Hugging Face repo id (see checkpoint_file)."""
         model = cls()
-        state = load_file(path)
+        state = load_file(checkpoint_file(path, revision))
         weights = {k: v for k, v in state.items() if k.startswith(("flow_lm.", "mimi."))}
         missing, unexpected = model.load_state_dict(weights, strict=False)
         # a release checkpoint may leave out the Mimi encoder, which only makes training data

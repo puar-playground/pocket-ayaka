@@ -6,13 +6,12 @@ a Hanzi is the English model's own mark piece, so prosody learned in English car
 """
 import functools
 import json
-import os
 import re
 
+from .resources import asset_path
 from .chinese import to_pinyin
 from .normalize import normalize
 
-ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 NUM_ENGLISH_TOKENS = 4000
 RUNS = re.compile(r"([\u4e00-\u9fff]+)|([A-Za-z][A-Za-z'\- ]*)|([,.?!]+)")
 
@@ -21,14 +20,14 @@ RUNS = re.compile(r"([\u4e00-\u9fff]+)|([A-Za-z][A-Za-z'\- ]*)|([,.?!]+)")
 def english_tokenizer():
     import sentencepiece
 
-    tokenizer = sentencepiece.SentencePieceProcessor(os.path.join(ASSETS, "english_tokenizer.model"))
+    tokenizer = sentencepiece.SentencePieceProcessor(asset_path("english_tokenizer.model"))
     assert tokenizer.vocab_size() == NUM_ENGLISH_TOKENS
     return tokenizer
 
 
 @functools.lru_cache(None)
 def syllable_ids():
-    syllables = json.load(open(os.path.join(ASSETS, "syllables.json")))
+    syllables = json.load(open(asset_path("syllables.json")))
     return {s: NUM_ENGLISH_TOKENS + i for i, s in enumerate(syllables)}
 
 

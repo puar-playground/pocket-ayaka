@@ -4,14 +4,14 @@ import time
 import soundfile as sf
 import torch
 
-from model import PocketAyaka
+from model import HF_REPO, PocketAyaka
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Read a text aloud with Pocket Ayaka.")
     parser.add_argument("--text", type=str, default="Nice to meet you! My GPU ran for 3.5 hours.", help="text to read")
     parser.add_argument("--text_file", type=str, default="", help="read the text from this file instead")
     parser.add_argument("--output", type=str, default="output.wav", help="output wav file (24 kHz)")
-    parser.add_argument("--checkpoint", type=str, default="checkpoints/pocket-ayaka.safetensors")
+    parser.add_argument("--checkpoint", type=str, default=HF_REPO, help="a .safetensors file or a Hugging Face repo id")
     parser.add_argument("--device", type=str, default="cpu")
     parser.add_argument("--threads", type=int, default=0, help="CPU threads, 0 = torch default")
     parser.add_argument("--temperature", type=float, default=0.3, help="noise of the drift head, lower = steadier")

@@ -8,7 +8,7 @@ __pycache__/
 runs/
 smoke_test/
 
-# model weights are not in the repository for now
+# model weights are on huggingface.co/puar-playground/pocket-ayaka
 checkpoints/*.safetensors
 
-./update.sh
+update.sh

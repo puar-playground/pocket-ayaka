@@ -20,6 +20,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from dataset.latent_dataset import BucketBatchSampler, LatentDataset, collate, valid_batches
+from model import HF_REPO, checkpoint_file
 from model.flow_lm_trainer import FlowLMTrainer
 from utils.ema import EMA
 from utils.learning import learning_rate_at, set_learning_rate, set_random_seed
@@ -30,7 +31,7 @@ def get_args():
     parser = argparse.ArgumentParser(description="Train the Pocket Ayaka flow model.")
     parser.add_argument("--data", type=str, required=True, help="data directory from prepare_data.py")
     parser.add_argument("--run_dir", type=str, required=True)
-    parser.add_argument("--init", type=str, default="checkpoints/pocket-ayaka.safetensors",
+    parser.add_argument("--init", type=str, default=HF_REPO,
                         help="start weights (flow_lm.*), and the Mimi codec of the exported model")
     parser.add_argument("--real_repeat", type=int, default=5, help="weight of the real recordings (split real)")
     parser.add_argument("--max_steps", type=int, default=10000)
@@ -50,7 +51,9 @@ def get_args():
     parser.add_argument("--num_valid_batches", type=int, default=20)
     parser.add_argument("--ckpt_freq", type=int, default=2500)
     parser.add_argument("--seed", type=int, default=42)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.init = checkpoint_file(args.init)  # a repo id -> the downloaded file
+    return args
 
 
 def setup_distributed():
