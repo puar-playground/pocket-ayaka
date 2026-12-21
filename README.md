@@ -70,6 +70,14 @@ hf upload puar-playground/pocket-ayaka ../pocket-ayaka-hf . --repo-type model
 ```
 `export_hf.py` leaves the model card (`README.md`) and the samples of that folder alone.
 
+For the browser (onnxruntime-web), the model is also exported to ONNX, into `onnx/` of the same folder:
+```
+python export_onnx.py --out ../pocket-ayaka-hf/onnx --fp16
+```
+It checks every graph against the PyTorch model; the browser uses the `*_fp16.onnx` files (weights stored as float16,
+float32 arithmetic). The text frontend stays in Python: the browser gets token ids from `text.chunk` and
+`text.encode`.
+
 ## 4. Training
 Two independent parts that read the same data directory. `--checkpoint` / `--init` default to the released weights
 (`checkpoints/model.safetensors`), which also hold the Mimi encoder that `prepare_data.py` needs.
@@ -108,11 +116,12 @@ docs/                model details and diagrams
 checkpoints/         model.safetensors, downloaded from Hugging Face (not in the repository)
 hf/                  transformers wrapper of the Hugging Face model repo (config, PreTrainedModel)
 export_hf.py         write the files of the Hugging Face model repo
+export_onnx.py       export the model to ONNX for the browser
 ```
 
 ## 6. Credits and references
 Code in `nn/` and `model/mimi.py`, the Mimi codec weights and the English tokenizer come from
-[Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (MIT license, see `LICENSE`).
+[Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (MIT license, see `licenses/pocket-tts-MIT.txt`).
 
 Pocket TTS:
 * Pocket TTS: [GitHub](https://github.com/kyutai-labs/pocket-tts), [model card](https://huggingface.co/kyutai/pocket-tts)
@@ -131,3 +140,16 @@ Components:
   ([arXiv 2505.16932](https://arxiv.org/abs/2505.16932))
 * Decoder fine-tuning losses and discriminators: HiFi-GAN: Generative Adversarial Networks for Efficient and High
   Fidelity Speech Synthesis ([arXiv 2010.05646](https://arxiv.org/abs/2010.05646))
+
+## 7. License
+
+**Non-commercial use only.** Code and weights are released under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (`LICENSE`); the code that comes from Pocket TTS keeps
+its MIT license. The voice is that of 神里绫华 (Kamisato Ayaka) from *Genshin Impact*: the model was trained on game
+recordings of her voice, taken from the Hugging Face dataset
+[simon3000/genshin-voice](https://huggingface.co/datasets/simon3000/genshin-voice), and on speech generated from them with bilibili IndexTTS2. This is an unofficial fan project,
+not affiliated with or endorsed by miHoYo / HoYoverse or the voice actor, and the license grants no rights to the
+character or the voice. Do not use it to impersonate anyone. See `NOTICE.md` for the reasons, the conditions of use
+and the third-party licenses (`licenses/`).
+
+仅限非商业用途。声音来自《原神》角色神里绫华，录音取自 Hugging Face 数据集 [simon3000/genshin-voice](https://huggingface.co/datasets/simon3000/genshin-voice)，权利属于米哈游及配音演员；本项目为非官方同人项目。详见 `NOTICE.md`。

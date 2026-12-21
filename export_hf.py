@@ -10,7 +10,7 @@ copies those and follows `from .x import` between them, but no sub-folders), wei
     assets/                                files of the text frontend (text/assets/)
     model.safetensors                      the weights
 
-README.md and the other files of the repo are left alone.
+Also LICENSE, NOTICE.md and licenses/. README.md and the other files of the repo are left alone.
 
     python export_hf.py --out ../pocket-ayaka-hf
 """
@@ -52,7 +52,9 @@ def main():
     for name in ("configuration_pocket_ayaka.py", "modeling_pocket_ayaka.py"):
         shutil.copy(os.path.join(ROOT, "hf", name), args.out)
     shutil.copytree(os.path.join(ROOT, "text/assets"), os.path.join(args.out, "assets"), dirs_exist_ok=True)
-    shutil.copy(os.path.join(ROOT, "LICENSE"), args.out)
+    shutil.copy(os.path.join(ROOT, "LICENSE"), args.out)  # CC BY-NC 4.0; NOTICE.md and licenses/ explain why
+    shutil.copy(os.path.join(ROOT, "NOTICE.md"), args.out)
+    shutil.copytree(os.path.join(ROOT, "licenses"), os.path.join(args.out, "licenses"), dirs_exist_ok=True)
     with open(os.path.join(args.out, "config.json"), "w") as f:
         json.dump(CONFIG, f, indent=2)
     shutil.copy(args.checkpoint, os.path.join(args.out, "model.safetensors"))
