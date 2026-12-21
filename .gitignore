@@ -10,5 +10,6 @@ smoke_test/
 
 # model weights are on huggingface.co/puar-playground/pocket-ayaka
 checkpoints/*.safetensors
+checkpoints/.cache/
 
 update.sh

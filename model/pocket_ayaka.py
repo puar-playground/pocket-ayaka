@@ -10,15 +10,17 @@ from model.mimi import build_mimi, decode_latents
 from text import chunk, encode
 
 HF_REPO = "puar-playground/pocket-ayaka"  # the released weights, as model.safetensors
+CHECKPOINTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "checkpoints")
 
 
 def checkpoint_file(path=HF_REPO, revision=None):
-    """A local .safetensors file as it is, or a Hugging Face repo id -> its model.safetensors (downloaded once, cached)."""
+    """A local .safetensors file as it is, or a Hugging Face repo id -> its model.safetensors in checkpoints/, the same
+    file as `hf download <repo> model.safetensors --local-dir checkpoints`, downloaded only if it is missing or old."""
     if os.path.isfile(path):
         return path
     from huggingface_hub import hf_hub_download
 
-    return hf_hub_download(path, "model.safetensors", revision=revision)
+    return hf_hub_download(path, "model.safetensors", revision=revision, local_dir=CHECKPOINTS)
 
 # seconds of silence after a piece of text, by the mark it ends with
 PAUSE = {",": 0.15, ".": 0.4, "?": 0.45, "!": 0.45, "": 0.0}
